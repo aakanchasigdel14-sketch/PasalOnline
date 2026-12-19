@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pasal.com | Online Grocery</title>
+  <style>
+    :root { --green:#16834a; --dark:#153528; --orange:#ffb52e; --cream:#f7faf7; --muted:#66756c; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial,Helvetica,sans-serif; color:#203329; background:var(--cream); }
+    .topline { background:var(--dark); color:white; text-align:center; padding:8px 14px; font-size:13px; }
+    header { background:white; position:sticky; top:0; z-index:10; box-shadow:0 2px 12px #183d2810; }
+    .nav { max-width:1180px; margin:auto; padding:16px 20px; display:flex; align-items:center; gap:22px; }
+    .logo { font-size:27px; font-weight:800; color:var(--green); white-space:nowrap; }
+    .logo span { color:var(--orange); }
+    .search { flex:1; display:flex; min-width:120px; }
+    .search input { width:100%; padding:13px 15px; border:1px solid #dce6de; border-radius:9px 0 0 9px; outline:none; font-size:14px; }
+    .search button { border:0; background:var(--green); color:white; padding:0 19px; border-radius:0 9px 9px 0; cursor:pointer; }
+    .cart-btn { background:#eff7f0; border:0; padding:11px 15px; border-radius:9px; font-weight:700; cursor:pointer; color:var(--dark); white-space:nowrap; }
+    .hero { max-width:1180px; margin:24px auto; padding:0 20px; }
+    .hero-inner { background:linear-gradient(115deg,#e2f4e7,#f9f5df); border-radius:18px; padding:42px; display:flex; justify-content:space-between; align-items:center; gap:20px; overflow:hidden; }
+    .hero h1 { font-size:clamp(30px,5vw,48px); margin:0 0 12px; color:var(--dark); max-width:560px; }
+    .hero p { color:#52675a; line-height:1.6; margin:0 0 22px; }
+    .primary { background:var(--green); color:white; border:0; border-radius:8px; padding:13px 20px; font-weight:700; cursor:pointer; }
+    .hero-art { font-size:clamp(70px,12vw,130px); filter:drop-shadow(0 10px 8px #496d3b20); }
+    main { max-width:1180px; margin:0 auto; padding:0 20px 50px; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:12px; margin:30px 0 16px; }
+    h2 { color:var(--dark); margin:0; font-size:25px; }
+    .section-head p { margin:5px 0 0; color:var(--muted); font-size:14px; }
+    .categories { display:flex; gap:10px; overflow-x:auto; padding:3px 0 12px; }
+    .category { border:1px solid #dce7dd; background:white; padding:10px 16px; border-radius:30px; white-space:nowrap; cursor:pointer; }
+    .category.active { background:var(--dark); color:white; border-color:var(--dark); }
+    .products { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px; }
+    .product { background:white; border:1px solid #edf1ed; border-radius:13px; padding:15px; transition:.2s; }
+    .product:hover { transform:translateY(-3px); box-shadow:0 9px 25px #163d2412; }
+    .product-img { height:135px; display:grid; place-items:center; background:#f5f8f3; border-radius:10px; font-size:68px; margin-bottom:13px; }
+    .product h3 { margin:0 0 6px; font-size:16px; }
+    .unit { color:var(--muted); font-size:13px; }
+    .price-row { display:flex; justify-content:space-between; align-items:center; margin-top:13px; gap:8px; }
+    .price { font-weight:800; color:var(--dark); }
+    .add { background:#e8f5eb; color:var(--green); border:0; border-radius:7px; padding:9px 12px; font-weight:700; cursor:pointer; }
+    .add:hover { background:var(--green); color:white; }
+    .empty { grid-column:1/-1; text-align:center; color:var(--muted); padding:35px; background:white; border-radius:12px; }
+    footer { background:var(--dark); color:#dce9df; padding:28px 20px; text-align:center; font-size:14px; }
+    .cart-panel { position:fixed; right:0; top:0; height:100vh; width:min(390px,100%); background:white; z-index:30; box-shadow:-10px 0 35px #0002; padding:22px; transform:translateX(105%); transition:transform .25s; display:flex; flex-direction:column; }
+    .cart-panel.open { transform:translateX(0); }
+    .cart-head { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e7eee8; padding-bottom:15px; }
+    .cart-head h2 { font-size:22px; }
+    .close { border:0; background:#f0f4f0; border-radius:50%; width:34px; height:34px; cursor:pointer; font-size:18px; }
+    #cartItems { flex:1; overflow:auto; padding:12px 0; }
+    .cart-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #edf1ed; }
+    .cart-emoji { font-size:30px; }
+    .cart-info { flex:1; }
+    .cart-info strong { display:block; font-size:14px; }
+    .cart-info small { color:var(--muted); }
+    .qty { display:flex; align-items:center; gap:8px; }
+    .qty button { border:1px solid #dce7dd; background:white; border-radius:5px; width:25px; height:25px; cursor:pointer; }
+    .cart-total { border-top:1px solid #e7eee8; padding-top:16px; }
+    .total-line { display:flex; justify-content:space-between; font-weight:800; margin-bottom:14px; }
+    .checkout { width:100%; }
+    .note { font-size:12px; color:var(--muted); text-align:center; margin-top:10px; }
+    @media(max-width:800px) { .products { grid-template-columns:repeat(2,minmax(0,1fr)); } .hero-inner { padding:28px; } .nav { gap:10px; flex-wrap:wrap; } .search { order:3; flex-basis:100%; } }
+    @media(max-width:450px) { .products { gap:10px; } .product { padding:10px; } .product-img { height:105px; font-size:55px; } .hero-art { display:none; } .hero-inner { padding:25px; } .logo { font-size:24px; } }
+  </style>
+</head>
+<body>
+  <div class="topline">Fresh groceries, fair prices — delivered to your doorstep</div>
+  <header>
+    <nav class="nav">
+      <div class="logo">pasal<span>.com</span></div>
+      <div class="search">
+        <input id="searchInput" type="search" placeholder="Search rice, fruits, vegetables..." aria-label="Search groceries" />
+        <button id="searchBtn">Search</button>
+      </div>
+      <button class="cart-btn" id="openCart">🛒 Cart (<span id="cartCount">0</span>)</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>Your daily groceries, made easy.</h1>
+        <p>Shop fresh fruits, vegetables, pantry essentials and more — all in one place.</p>
+        <button class="primary" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop groceries</button>
+      </div>
+      <div class="hero-art" aria-hidden="true">🛒🥬🍎</div>
+    </div>
+  </section>
+
+  <main id="shop">
+    <div class="section-head">
+      <div><h2>Shop by category</h2><p>Find what you need for today.</p></div>
+    </div>
+    <div class="categories" id="categories"></div>
+    <div class="section-head">
+      <div><h2>Popular groceries</h2><p>Everyday essentials picked for you.</p></div>
+      <span class="unit" id="resultCount"></span>
+    </div>
+    <section class="products" id="products" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <strong>pasal.com</strong> · Your neighbourhood online grocery store<br />
+    <span>Demo storefront — product prices and checkout are sample content.</span>
+  </footer>
+
+  <aside class="cart-panel" id="cartPanel" aria-label="Shopping cart">
+    <div class="cart-head"><h2>Your cart</h2><button class="close" id="closeCart" aria-label="Close cart">×</button></div>
+    <div id="cartItems"></div>
+    <div class="cart-total">
+      <div class="total-line"><span>Total</span><span id="cartTotal">Rs. 0</span></div>
+      <button class="primary checkout" id="checkoutBtn">Proceed to checkout</button>
+      <div class="note">Demo only. No payment will be collected.</div>
+    </div>
+  </aside>
+
+  <script>
+    const products = [
+      {id:1,name:"Fresh Apples",category:"Fruits",unit:"1 kg",price:280,emoji:"🍎"},
+      {id:2,name:"Bananas",category:"Fruits",unit:"1 dozen",price:150,emoji:"🍌"},
+      {id:3,name:"Seasonal Oranges",category:"Fruits",unit:"1 kg",price:180,emoji:"🍊"},
+      {id:4,name:"Fresh Tomatoes",category:"Vegetables",unit:"1 kg",price:90,emoji:"🍅"},
+      {id:5,name:"Potatoes",category:"Vegetables",unit:"1 kg",price:65,emoji:"🥔"},
+      {id:6,name:"Green Broccoli",category:"Vegetables",unit:"1 pc",price:110,emoji:"🥦"},
+      {id:7,name:"Basmati Rice",category:"Staples",unit:"1 kg",price:190,emoji:"🍚"},
+      {id:8,name:"Wheat Flour",category:"Staples",unit:"1 kg",price:85,emoji:"🌾"},
+      {id:9,name:"Cooking Oil",category:"Staples",unit:"1 litre",price:260,emoji:"🫗"},
+      {id:10,name:"Fresh Milk",category:"Dairy",unit:"1 litre",price:100,emoji:"🥛"},
+      {id:11,name:"Eggs",category:"Dairy",unit:"1 crate (30)",price:520,emoji:"🥚"},
+      {id:12,name:"Cheese",category:"Dairy",unit:"200 g",price:220,emoji:"🧀"},
+      {id:13,name:"Orange Juice",category:"Beverages",unit:"1 litre",price:170,emoji:"🧃"},
+      {id:14,name:"Mineral Water",category:"Beverages",unit:"1 litre",price:25,emoji:"💧"},
+      {id:15,name:"Potato Chips",category:"Snacks",unit:"1 pack",price:50,emoji:"🍟"},
+      {id:16,name:"Biscuits",category:"Snacks",unit:"1 pack",price:40,emoji:"🍪"}
+    ];
+    const categories = ["All","Fruits","Vegetables","Staples","Dairy","Beverages","Snacks"];
+    let activeCategory = "All";
+    let cart = {};
+    const money = n => "Rs. " + n.toLocaleString("en-IN");
+
+    function renderCategories() {
+      document.getElementById("categories").innerHTML = categories.map(c =>
+        `<button class="category ${c===activeCategory?'active':''}" data-category="${c}">${c}</button>`
+      ).join("");
+      document.querySelectorAll(".category").forEach(btn => btn.addEventListener("click", () => {
+        activeCategory = btn.dataset.category; renderCategories(); renderProducts();
+      }));
+    }
+    function renderProducts() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = products.filter(p =>
+        (activeCategory==="All" || p.category===activeCategory) &&
+        (p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query))
+      );
+      document.getElementById("resultCount").textContent = `${filtered.length} items`;
+      document.getElementById("products").innerHTML = filtered.length ? filtered.map(p => `
+        <article class="product">
+          <div class="product-img" aria-hidden="true">${p.emoji}</div>
+          <h3>${p.name}</h3><div class="unit">${p.unit} · ${p.category}</div>
+          <div class="price-row"><span class="price">${money(p.price)}</span>
+          <button class="add" data-add="${p.id}">+ Add</button></div>
+        </article>`).join("") : `<div class="empty">No groceries found. Try another search.</div>`;
+      document.querySelectorAll("[data-add]").forEach(btn => btn.addEventListener("click", () => addToCart(Number(btn.dataset.add))));
+    }
+    function addToCart(id) { cart[id] = (cart[id] || 0) + 1; renderCart(); }
+    function changeQty(id, amount) {
+      cart[id] = (cart[id] || 0) + amount;
+      if (cart[id] <= 0) delete cart[id];
+      renderCart();
+    }
+    function renderCart() {
+      const entries = Object.entries(cart);
+      const count = entries.reduce((sum,[,qty]) => sum + qty,0);
+      const total = entries.reduce((sum,[id,qty]) => sum + products.find(p=>p.id===Number(id)).price*qty,0);
+      document.getElementById("cartCount").textContent = count;
+      document.getElementById("cartTotal").textContent = money(total);
+      document.getElementById("cartItems").innerHTML = entries.length ? entries.map(([id,qty]) => {
+        const p = products.find(item=>item.id===Number(id));
+        return `<div class="cart-item"><span class="cart-emoji">${p.emoji}</span>
+          <div class="cart-info"><strong>${p.name}</strong><small>${money(p.price)} · ${p.unit}</small></div>
+          <div class="qty"><button data-minus="${id}" aria-label="Decrease ${p.name}">−</button><span>${qty}</span><button data-plus="${id}" aria-label="Increase ${p.name}">+</button></div>
+        </div>`;
+      }).join("") : `<div class="empty">Your cart is empty.<br />Add something delicious!</div>`;
+      document.querySelectorAll("[data-minus]").forEach(b=>b.addEventListener("click",()=>changeQty(Number(b.dataset.minus),-1)));
+      document.querySelectorAll("[data-plus]").forEach(b=>b.addEventListener("click",()=>changeQty(Number(b.dataset.plus),1)));
+    }
+    const panel = document.getElementById("cartPanel");
+    document.getElementById("openCart").addEventListener("click",()=>panel.classList.add("open"));
+    document.getElementById("closeCart").addEventListener("click",()=>panel.classList.remove("open"));
+    document.getElementById("searchInput").addEventListener("input",renderProducts);
+    document.getElementById("searchBtn").addEventListener("click",renderProducts);
+    document.getElementById("checkoutBtn").addEventListener("click",()=>{
+      const count = Object.values(cart).reduce((a,b)=>a+b,0);
+      alert(count ? "Thanks for trying pasal.com! Online checkout will be added in the full version." : "Your cart is empty. Add some groceries first.");
+    });
+    renderCategories(); renderProducts(); renderCart();
+  </script>
+</body>
+</html>
